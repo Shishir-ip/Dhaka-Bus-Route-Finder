@@ -361,16 +361,14 @@ export async function triggerSeoRebuild(): Promise<boolean> {
 }
 
 // ---------- Feedback ----------
-export async function submitFeedback(feedback: { name?: string; email?: string; subject: string; message: string }): Promise<DBFeedback> {
+export async function submitFeedback(feedback: { name?: string; email?: string; subject: string; message: string }): Promise<void> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Supabase is not configured');
-  const { data, error } = await client
-    .from('feedback')
-    .insert({ ...feedback, status: 'new' })
-    .select()
-    .single();
+  // Plain insert — do NOT use .select() here. feedback has no public SELECT
+  // policy (submissions are private), so INSERT..RETURNING would fail RLS even
+  // though the insert itself is allowed for anonymous visitors.
+  const { error } = await client.from('feedback').insert({ ...feedback, status: 'new' });
   if (error) throw dbError(error, 'Failed to submit feedback');
-  return data;
 }
 
 export async function fetchFeedback(): Promise<DBFeedback[]> {
