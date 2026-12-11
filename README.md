@@ -35,6 +35,7 @@ The SQL setup files are provided separately (not stored in this repo):
 4. Run `04-admin-security.sql` — **edit the placeholder email first** (`CHANGE_ME@example.com` → your admin login email). Creates the admin allowlist (only you can edit data) and the `app_settings` table used by the deploy-hook feature.
 5. Run `05-location-coords.sql` — adds `lat`/`lng` columns and coordinates for major hubs + all metro stations (powers maps and nearest-hub suggestions). Idempotent.
    - **Shortcut / repair:** `06-fix-database.sql` does steps 4 + 5 in one file, fixes visitor feedback submission (public insert policy), and rebuilds all RLS policies cleanly. Run it if feedback fails for logged-out visitors, admin location saves fail, or you skipped 04/05. Idempotent.
+   - **Feedback still failing for visitors?** Run `07-feedback-fix.sql` — it (re)creates the public feedback insert policy and guarantees `status` defaults to `'new'`. Tiny, targeted, idempotent.
 6. Create your admin login: **Authentication → Users → Add user** (email + password). Use that account on the site's `/admin` page.
 7. Recommended: **Authentication → Providers → Email** — turn **off** public sign-ups so only invited admins can write data.
 8. Optional auto-SEO-rebuild: Vercel → Project → **Settings → Git → Deploy Hooks** → create a hook for `main`, copy the URL, and paste it into the **SEO auto-rebuild** field on `/admin`. Every data save then triggers a rebuild of the pre-rendered SEO pages automatically.

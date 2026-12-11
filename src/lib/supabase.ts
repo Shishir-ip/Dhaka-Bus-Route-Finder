@@ -364,7 +364,11 @@ export async function triggerSeoRebuild(): Promise<boolean> {
 export async function submitFeedback(feedback: { name?: string; email?: string; subject: string; message: string }): Promise<DBFeedback> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Supabase is not configured');
-  const { data, error } = await client.from('feedback').insert(feedback).select().single();
+  const { data, error } = await client
+    .from('feedback')
+    .insert({ ...feedback, status: 'new' })
+    .select()
+    .single();
   if (error) throw dbError(error, 'Failed to submit feedback');
   return data;
 }
