@@ -96,7 +96,7 @@ function dbError(error: { message: string; code?: string }, action: string): Err
   if (error.code === 'PGRST204' || /column .* does not exist/i.test(error.message)) {
     hint = ' Your database schema is outdated — run the latest 01-supabase-schema.sql in the Supabase SQL Editor.';
   } else if (error.code === '42501' || /row-level security/i.test(error.message)) {
-    hint = ' Row Level Security blocked this write. Make sure you are signed in with an admin account.';
+    hint = ' The database blocked this write (Row Level Security). Site owner: run supabase-sql/06-fix-database.sql in the Supabase SQL Editor.';
   } else if (error.code === '23505') {
     hint = ' A record with this name already exists.';
   } else if (error.code === '23503') {
